@@ -1,0 +1,205 @@
+A. How to run (before recording)
+Do this on your laptop so demo is smooth.
+
+1. Start Redis
+Redis must be running on localhost:6379.
+
+2. Three terminals (project folder)
+cd C:\Users\s.sambyal\Documents\project\mad2-trekking-management
+.\venv\Scripts\Activate.ps1
+Terminal 1 — Flask
+
+python app.py
+Terminal 2 — Celery worker
+
+celery -A celery_worker.celery worker --loglevel=info --pool=solo
+Terminal 3 — Celery beat (optional but good for video)
+
+celery -A celery_worker.celery beat --loglevel=info
+3. Open browser
+http://127.0.0.1:5000
+
+Admin: admin@tma.local / admin123
+
+Keep Redis + Flask + Celery worker running the whole video.
+
+B. Video plan (what to do + what to say)
+Target: ~5–6 minutes
+Screen share the browser; keep face cam optional.
+
+Time	Do	Say (in your words)
+0:00–0:30
+Title slide or blank browser
+“Hi, I’m [Name], [Roll No]. This is Trekking Management App V2 for MAD-II. Roles are Admin, Trek Staff, and Trekker.”
+0:30–1:00
+Point at README or folder briefly
+“I built it with Flask API, Vue and Bootstrap UI, SQLite DB created in code, JWT auth, Redis cache, and Celery jobs.”
+1:00–1:40
+Login as admin → show counts
+“Admin is created by the app on first run. Dashboard shows treks, users, staff, and bookings.”
+1:40–2:20
+Add staff → create trek → assign staff → status Open
+“Admin adds staff, creates treks, assigns staff, and opens the trek for booking.”
+2:20–2:40
+Search + bookings table
+“Admin can search and see all booking history.”
+2:40–3:20
+Logout → login as staff → update slots/status → Participants
+“Staff only manages assigned treks: slots, Open/Closed/Completed, and participant list.”
+3:20–4:20
+Logout → Register trekker → filter → Book
+“Users self-register, filter by difficulty, location, duration, and book only if status is Open and slots remain.”
+4:20–4:50
+My bookings → Export CSV → wait for alert
+“Booking history is here. Export runs as a Celery job and shows an alert when the CSV is ready.”
+4:50–5:20
+Show exports/ or run call in terminal
+“Daily reminders and monthly HTML report are Celery jobs. They save files and can also use webhook or SMTP if configured.”
+5:20–5:45
+Optional: second book attempt / closed trek
+“Duplicate booking and full slots are blocked.”
+5:45–6:00
+Stop
+“That covers the core milestones. Thank you.”
+Manual Celery demo (if you want one clear shot)
+With worker running:
+
+celery -A celery_worker.celery call tasks.send_daily_reminders
+celery -A celery_worker.celery call tasks.send_monthly_report
+Then open exports\daily_reminders.txt and exports\monthly_report.html.
+
+Upload video to Drive → Anyone with the link → keep the link for the report.
+
+C. Project document content (rewrite in your name / roll)
+Use this as a draft. Change name, roll, dates, and tweak wording so it sounds like you.
+
+1. Student details
+Name: [Your Full Name]
+Roll Number: [Your Roll No]
+Course: Modern Application Development II
+Project: Trekking Management Application – V2
+GitHub: [your private repo URL]
+2. Problem statement (short)
+Institutes and adventure groups often manage treks using spreadsheets and calls. That makes trek approval, staff assignment, slot booking, and history hard to track. This project is a simple web app where Admin, Trek Staff, and Trekkers work with role-based access so treks can be created, assigned, opened for booking, and completed in one place.
+
+3. How I approached the problem
+I first fixed the three roles and the main data: users, staff profiles, treks, and bookings.
+Then I added JWT login so each role opens its own dashboard.
+Admin flows came next (staff, trek CRUD, assign staff, search, blacklist).
+After that, staff trek operations and user booking rules (Open only, slots, no duplicate booking).
+Finally I added Celery jobs with Redis (reminders, monthly HTML report, CSV export) and Redis caching for trek lists.
+I kept the UI basic with Vue CDN and Bootstrap so the focus stayed on working APIs and jobs.
+
+4. Frameworks and libraries used
+Flask (REST API)
+Vue.js (CDN) for UI
+Jinja2 only for the entry HTML page
+Bootstrap for layout/styling
+SQLite (tables created by SQLAlchemy models / db.create_all)
+Redis (cache + Celery broker)
+Celery (+ Beat for schedules)
+PyJWT for tokens
+Werkzeug password hashing (comes with Flask)
+5. Database design (ER – describe + draw in draw.io / Word)
+Tables
+
+users – id, name, email, password_hash, role (admin/staff/user), phone, is_active, is_blacklisted
+staff_profiles – id, user_id, contact_details, status
+treks – id, name, location, difficulty, duration, available_slots, assigned_staff_id, status, start_date, end_date, description
+bookings – id, user_id, trek_id, booking_date, status, payment_status
+Relations
+
+One User → one StaffProfile (if staff)
+One User (staff) → many Treks (assigned_staff_id)
+One User (trekker) → many Bookings
+One Trek → many Bookings
+(Insert your ER diagram image here.)
+
+Admin seed: On first start, seed.py creates admin@tma.local / admin123. No admin registration.
+
+6. API endpoints (main ones)
+Method	Endpoint	Purpose
+POST
+/api/register
+Trekker register
+POST
+/api/login
+Login (all roles)
+GET/PUT
+/api/me
+Profile
+GET
+/api/admin/stats
+Dashboard counts
+GET
+/api/admin/search
+Search users/staff/treks
+GET/POST
+/api/admin/staff
+List / add staff
+GET/POST/PUT/DELETE
+/api/admin/treks
+Manage treks
+GET
+/api/admin/bookings
+All bookings
+PUT
+/api/admin/users/<id>/status
+Deactivate / blacklist
+GET
+/api/staff/dashboard
+Assigned treks
+PUT
+/api/staff/treks/<id>
+Update slots/status
+GET
+/api/staff/treks/<id>/participants
+Participants
+GET
+/api/treks
+Open treks (+ filters)
+POST
+/api/bookings
+Book trek
+GET
+/api/bookings/mine
+My history
+PUT
+/api/bookings/<id>/cancel
+Cancel
+POST
+/api/export/history
+Start CSV job
+GET
+/api/export/status/<task_id>
+Export status
+7. Backend jobs
+Daily reminders – upcoming booked treks; save file; optional webhook/SMTP
+Monthly report – completed treks, participants, popular treks as HTML; save file; optional email/webhook
+CSV export – user triggers from dashboard; Celery builds CSV; UI shows alert when done
+8. Caching
+Open/all trek listings cached in Redis with short TTL; cache cleared when treks/bookings change.
+
+9. AI / LLM declaration (put in report + fill separate form if required)
+[Edit the % to what you feel is honest.]
+
+I used an AI coding assistant (Cursor) to help scaffold folders, Flask/Vue boilerplate, and Celery/Redis wiring. I reviewed and ran every part myself (models, JWT roles, booking rules, and demo flow). Approximate assistance: about XX% for setup/boilerplate; core logic and demo understanding are my responsibility. I can explain and change the code in viva.
+
+Also complete the separate AI/LLM declaration document linked by the course — that form is different from this report, but this section must still appear in the report.
+
+10. Demo video
+Drive link: [paste “Anyone with the link” URL here]
+
+11. How to run (short, for examiner)
+Install requirements in venv
+Start Redis
+python app.py
+Celery worker (+ beat)
+Open http://127.0.0.1:5000
+D. After the report
+Export to PDF (≤ 5 pages) — cut wording if needed
+Upload video → put link in section 10
+Fill separate AI declaration form
+Zip code (exclude venv/, __pycache__/, maybe tma.db)
+Submit on portal
+If you want this turned into a ready .md/PDF inside the repo, switch to Agent mode and ask.
