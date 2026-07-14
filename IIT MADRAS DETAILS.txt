@@ -1,0 +1,97 @@
+Run on another laptop (Windows)
+1. Get the code
+git clone https://github.com/KRISHNPRIY2820/mad2-trekking-management.git
+cd mad2-trekking-management
+2. Install Python deps
+Need Python 3.10+ installed.
+
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+3. Install and start Redis
+Redis is required for cache + Celery.
+
+Options:
+
+Memurai / Redis for Windows, or
+WSL: sudo apt install redis-server then redis-server
+Docker: docker run -d -p 6379:6379 redis
+Confirm Redis is on localhost:6379.
+
+4. Three terminals (all with venv activated)
+Terminal 1 — Flask
+
+cd mad2-trekking-management
+.\venv\Scripts\Activate.ps1
+python app.py
+Terminal 2 — Celery worker
+
+.\venv\Scripts\Activate.ps1
+celery -A celery_worker.celery worker --loglevel=info --pool=solo
+(--pool=solo is important on Windows.)
+
+Terminal 3 — Celery beat (optional; for scheduled jobs)
+
+.\venv\Scripts\Activate.ps1
+celery -A celery_worker.celery beat --loglevel=info
+5. Open the app
+http://127.0.0.1:5000
+
+Admin: admin@tma.local / admin123
+(Admin is created automatically on first run.)
+
+Run in GitHub Codespaces
+1. Open Codespace
+On the GitHub repo → Code → Codespaces → Create codespace on main.
+
+2. Setup
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+sudo apt-get update
+sudo apt-get install -y redis-server
+redis-server --daemonize yes
+3. Run (3 terminals in Codespaces)
+Terminal 1
+
+source venv/bin/activate
+python app.py
+When prompted, forward port 5000 and open the preview URL.
+
+Terminal 2 (no --pool=solo needed on Linux)
+
+source venv/bin/activate
+celery -A celery_worker.celery worker --loglevel=info
+Terminal 3 (optional)
+
+source venv/bin/activate
+celery -A celery_worker.celery beat --loglevel=info
+4. Login
+Same admin: admin@tma.local / admin123
+
+What works without Redis/Celery?
+Feature	Flask only	+ Redis + Celery
+Login, dashboards, booking
+Yes
+Yes
+Redis cache
+Soft-fail / skipped
+Works
+CSV export, reminders, monthly report
+No
+Yes
+For a full demo/viva: start all three (Flask + Redis + Celery worker).
+
+Quick checks if something fails
+Problem	Fix
+ModuleNotFoundError
+Activate venv, pip install -r requirements.txt
+Celery / export errors
+Start Redis, then Celery worker
+Port 5000 in use
+Stop other app or change port in app.run
+Empty DB on new machine
+Normal — delete nothing; Admin is seeded on first python app.py
+Windows Celery crash
+Use --pool=solo
+Webhook/email env vars (TMA_WEBHOOK_URL, SMTP…) are optional; jobs still write files under exports/.
