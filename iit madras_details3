@@ -1,0 +1,208 @@
+Part 1 — Run everything in GitHub Codespaces (before you hit Record)
+A. Open Codespace
+Go to: https://github.com/KRISHNPRIY2820/mad2-trekking-management
+Code → Codespaces → Create codespace on main (or open existing)
+Wait until the editor loads
+B. One-time setup (Terminal)
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+sudo apt-get update
+sudo apt-get install -y redis-server
+redis-server --daemonize yes
+redis-cli ping
+You should see: PONG
+
+C. Open 3 terminals in Codespaces
+Terminal 1 — Flask
+
+source venv/bin/activate
+python app.py
+When it says port 5000, click Open in Browser / make it Public if needed
+Keep this terminal visible later if you want to show “server running”
+Terminal 2 — Celery worker
+
+source venv/bin/activate
+celery -A celery_worker.celery worker --loglevel=info
+Leave it running (you’ll see task logs when CSV/export runs).
+
+Terminal 3 — keep free for manual jobs You’ll use this during the video for reminders/report.
+
+D. Browser prep
+Open the forwarded app URL (looks like https://xxxxx-5000.app.github.dev)
+Hard refresh once
+Don’t start recording until Admin login page loads
+E. Screen layout for recording (recommended)
+Use browser screen share (Codespaces preview) + optional webcam.
+
+Zone	Show
+Main
+App in browser
+Side/moments
+Celery terminal when export runs
+Brief
+Folder exports/ for reminder/report files
+Recording tool: OBS / Windows Game Bar / phone camera on screen — anything clear. Keep video feed on if you can (course recommends it).
+
+Part 2 — Full video script (what to SAY + what to SHOW)
+Total aim: ~5–6 minutes (max 10)
+
+Segment 0 — Intro (0:00–0:30)
+Show: Face + browser title, or just you talking with app open behind.
+
+Say:
+
+“Hello everyone. My name is [Your Name], roll number [Your Roll]. This is my Modern Application Development II project — Trekking Management Application Version 2.
+The app has three roles: Admin, Trek Staff, and User, that is Trekker.
+I will quickly explain my approach and then give a live demo on GitHub Codespaces.”
+
+Segment 1 — Approach (0:30–1:00)
+Show: Switch briefly to Codespaces file tree: app.py, models.py, tasks.py, templates/index.html.
+
+Say:
+
+“My approach was simple. First I created SQLite tables using Flask-SQLAlchemy models — User, Staff Profile, Trek, and Booking.
+Admin is created automatically in seed code, so there is no admin registration.
+Authentication is JWT-based, and each role has its own dashboard in Vue with Bootstrap.
+Redis is used for caching trek lists, and Celery with Redis runs daily reminders, monthly HTML report, and CSV export.”
+
+(Spend ≤30 seconds on files — don’t scroll forever.)
+
+Segment 2 — Admin demo (1:00–2:30)
+Show: Browser app.
+
+Step	Click / type	Say
+1
+Login admin@tma.local / admin123
+“Admin login. Admin was seeded by the application after database creation.”
+2
+Point at counts (treks, users, staff, bookings)
+“Admin dashboard shows total treks, users, staff, and bookings.”
+3
+Add Staff: name, email, password, contact → Add
+“Admin adds trek staff. Staff cannot self-register.”
+4
+Create Trek: name, location, difficulty, days, slots, assign staff, dates, status Open → Create
+“Admin creates a trek route and assigns staff. I set status to Open so users can book.”
+5
+Change staff on a trek / Save
+“Admin can update and assign staff to treks.”
+6
+Search box: type name or id → Search
+“Admin can search users, staff, or treks.”
+7
+Scroll users/staff → show Deactivate/Blacklist buttons (optional click Activate back)
+“Admin can deactivate or blacklist users and staff.”
+8
+Scroll All Bookings
+“Admin can view all booking and trekking history.”
+Say (closing admin):
+
+“So Admin fully manages routes, staff, users, and reports at a high level.”
+
+Segment 3 — Staff demo (2:30–3:20)
+Show: Logout → login as the staff you created.
+
+Step	Do	Say
+1
+Logout Admin
+“Now I login as Trek Staff.”
+2
+Login staff email / password
+“Staff login only — account was created by Admin.”
+3
+Show assigned trek card
+“Staff dashboard shows only assigned treks and registered user count.”
+4
+Change slots → status Open/Closed → Update
+“Staff can update available slots and trek status.”
+5
+Participants
+“Staff can view the participant list for that trek.”
+6
+Optional: set Completed → Update
+“Staff can mark the trek as completed.”
+Segment 4 — User demo (3:20–4:40)
+Show: Logout → Register form.
+
+Step	Do	Say
+1
+Register: name, email, phone, password
+“Trekkers self-register and then login.”
+2
+Show profile fields → Save
+“User can update profile.”
+3
+Filter difficulty / location / days → Filter
+“User can search and filter open treks by difficulty, location, and duration.”
+4
+Book on an Open trek
+“Booking is allowed only when trek is Open and slots are available.”
+5
+Show My Bookings / History
+“User can see booking status and trekking history.”
+6
+Optional: try Book again on same trek
+“Duplicate booking for the same trek is blocked.”
+7
+Export CSV (async)
+“This triggers a Celery batch job.”
+While export runs — SHOW Terminal 2 (Celery):
+You’ll see task received / success.
+
+Say:
+
+“When export finishes, the UI shows an alert that export is complete. The CSV is generated under the exports folder.”
+
+Optional: in Codespaces, open exports/user_X_history.csv briefly.
+
+Segment 5 — Celery reminders & monthly report (4:40–5:20)
+Show: Terminal 3.
+
+source venv/bin/activate
+celery -A celery_worker.celery call tasks.send_daily_reminders
+celery -A celery_worker.celery call tasks.send_monthly_report
+Then open in Codespaces explorer:
+
+exports/daily_reminders.txt
+exports/monthly_report.html (Open Preview / download)
+Say:
+
+“Daily reminder job notifies about upcoming treks. Monthly report for Admin includes treks conducted, participants, and popular treks as HTML.
+Files are saved locally for demo; webhook or SMTP can also be configured.”
+
+(Optional one line: show Redis was used for cache — say “trek listing APIs are cached in Redis with expiry.”)
+
+Segment 6 — Extra + close (5:20–6:00)
+Say:
+
+“I kept the UI minimal with Bootstrap and focused on core milestones. Optional extras like Chart.js and PWA were not required for grading, so I skipped them.
+Source code is on my private GitHub with milestone commits. Thank you.”
+
+Stop recording.
+
+Part 3 — Exact click path (cheat sheet while recording)
+Codespace running → Flask + Redis + Celery worker
+Open app URL
+Admin login → add staff → create Open trek → assign staff → search
+Logout → staff login → update slots/status → participants
+Logout → register user → filter → book → history → export CSV
+Terminal: call reminder + monthly report → show exports/
+End
+Part 4 — If something breaks mid-video
+Issue	Fix (say “small restart”)
+Page blank
+Refresh preview; check Flask terminal
+Export stuck
+Check Celery worker terminal; Redis PONG
+Port not open
+Ports tab → 5000 → Public / Open in Browser
+No staff trek
+Admin must set assigned_staff_id on trek
+Can’t book
+Trek status must be Open, slots > 0
+Part 5 — After video
+Upload to Google Drive
+Share: Anyone with the link
+Paste link into PROJECT_REPORT section 10
+Submit ZIP + report + video link on portal
