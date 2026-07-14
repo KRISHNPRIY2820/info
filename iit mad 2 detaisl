@@ -1,0 +1,113 @@
+How to run later (for viva)
+Install Redis and leave it running on localhost:6379
+Then:
+cd C:\Users\s.sambyal\Documents\project\mad2-trekking-management
+.\venv\Scripts\Activate.ps1
+python app.py
+Other terminals:
+
+.\venv\Scripts\Activate.ps1
+celery -A celery_worker.celery worker --loglevel=info --pool=solo
+.\venv\Scripts\Activate.ps1
+celery -A celery_worker.celery beat --loglevel=info
+Open: http://127.0.0.1:5000
+
+Admin: admin@tma.local / admin123
+
+
+
+
+What is covered
+Role	Done
+Admin
+stats, staff, treks CRUD, assign staff, search, blacklist, all bookings
+Staff
+assigned treks, slots/status, participants
+User
+register, profile, open treks, filter, book, history, cancel, CSV export job
+Jobs
+daily reminders, monthly HTML report, CSV export via Celery
+Cache
+Redis for open/all trek lists
+Stack used: Flask, Vue CDN, Jinja entry, Bootstrap, SQLite, Redis, Celery, JWT only.
+
+Run the git commands above now for Milestone 0 (deadline today). If any git push fails (auth), say what error you get.
+
+
+
+Dependency install finished successfully — the venv is ready with Flask, SQLAlchemy, PyJWT, Redis, and Celery.
+
+Next step on your side: run the milestone git commit / git push commands from the previous message (start with Milestone 0 today).
+
+
+
+es — you can run it in GitHub Codespaces, as long as the code is on that Codespace (clone/pull your repo) and you start Flask + Redis + Celery.
+
+Those git steps only push milestones. They do not start the app.
+
+In Codespaces
+Open the repo in Codespaces (or git pull if it’s already open).
+
+Install Python deps
+
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+Install and start Redis (required for cache + Celery)
+sudo apt-get update
+sudo apt-get install -y redis-server
+redis-server --daemonize yes
+Terminal 1 — Flask
+source venv/bin/activate
+python app.py
+Forward port 5000 and open the preview URL.
+
+Terminal 2 — Celery worker
+source venv/bin/activate
+celery -A celery_worker.celery worker --loglevel=info
+On Linux Codespaces you usually don’t need --pool=solo (that’s mainly for Windows).
+
+Terminal 3 — Celery beat (optional for scheduled jobs; needed for daily/monthly jobs)
+source venv/bin/activate
+celery -A celery_worker.celery beat --loglevel=info
+What works without Redis/Celery?
+Login, admin/staff/user pages, booking: mostly yes if Flask alone runs.
+Redis cache: fails softly (app still runs; caching skipped on Redis errors).
+CSV export / reminders / monthly report: need Redis + Celery.
+Login
+Admin: admin@tma.local / admin123
+Important
+Prefer demo on your laptop for viva if Redis/Celery in Codespaces is annoying — local is what the brief expects.
+If Codespace doesn’t have all files, run git pull first.
+If you want, switch to Agent mode and I can add a simple Codespaces run snippet to the README.
+
+
+
+
+
+
+
+
+
+Done. Reminders and monthly reports still save under exports/, and also try webhook and/or SMTP email when you set env vars (stdlib only — no new packages).
+
+When to push (run now)
+cd C:\Users\s.sambyal\Documents\project\mad2-trekking-management
+git add config.py tasks.py README.md
+git commit -m "Milestone-7b TMA-V2 Webhook and SMTP notifications for Celery jobs"
+git push
+(You already have Milestone-7; this is a follow-up on the same jobs.)
+
+Demo without real mail
+Leave env vars empty → file only (still works).
+For viva with webhook: set TMA_WEBHOOK_URL to a Google Chat webhook, restart Celery, then:
+
+celery -A celery_worker.celery call tasks.send_daily_reminders
+celery -A celery_worker.celery call tasks.send_monthly_report
+AI / LLM documents — yes, usually two things
+Document	What it is
+AI/LLM declaration (course form / separate doc they linked)
+Standalone declaration of how much AI you used
+Project report (≤5 pages)
+Main report — must also include an AI usage %/extent section
+So: fill the separate AI declaration if the course requires it, and put a short AI statement inside the project report PDF. They are not the same file, but the report still needs the declaration text.
