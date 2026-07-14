@@ -1,0 +1,398 @@
+Full demo script — word-for-word + every click
+(Record in GitHub Codespaces · aim ~6 minutes)
+
+BEFORE RECORDING (do this silently, not in the video)
+Step 0A — Open project
+Open GitHub → your repo mad2-trekking-management
+Code → Codespaces → open/create Codespace
+Wait until editor is ready
+Step 0B — Setup (Terminal)
+Copy-paste:
+
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+sudo apt-get update
+sudo apt-get install -y redis-server
+redis-server --daemonize yes
+redis-cli ping
+Expect: PONG
+
+Step 0C — Start services (3 terminals)
+Terminal 1
+
+source venv/bin/activate
+python app.py
+→ In Ports, make 5000 visible → Open in Browser
+
+Terminal 2
+
+source venv/bin/activate
+celery -A celery_worker.celery worker --loglevel=info
+Terminal 3 — leave empty for later
+
+Step 0D — Layout
+Browser tab with the app (login page)
+Codespaces behind it (you’ll switch once)
+Start screen recorder + camera (optional)
+When login page is visible → press Record
+
+ON CAMERA — DETAILED STEPS
+STEP 1 — Intro (speak looking at camera)
+Show: Your face, app open in background
+
+Speak:
+
+“Hello everyone. My name is [FULL NAME]. My roll number is [ROLL NUMBER].
+This video is for my Modern Application Development Two project.
+The project title is Trekking Management Application Version Two.
+In this application there are three roles: Admin, Trek Staff, and User or Trekker.
+I am running the demo live on GitHub Codespaces.
+First I will explain how I approached the problem, then I will show the working features.”
+
+(~25–30 seconds)
+
+STEP 2 — Approach (short file show)
+Show: Switch to Codespaces → left file explorer
+
+Do:
+
+Click models.py (1–2 seconds)
+Click app.py (1–2 seconds)
+Click tasks.py (1–2 seconds)
+Click templates/index.html (1 second)
+Go back to browser
+Speak while clicking:
+
+“I approached the problem by first designing the database models for User, Staff Profile, Trek, and Booking. The SQLite database is created automatically by the application code.
+Then I built Flask REST APIs and used JWT tokens for login and role-based access.
+For the UI I used Vue.js from CDN and Bootstrap. Jinja is only used for the entry HTML page.
+Redis is used for caching trek listings, and Celery with Redis is used for background jobs like reminders, monthly report, and CSV export.
+Now I will start the live demo.”
+
+(~30–35 seconds)
+
+STEP 3 — Admin login
+Show: Browser app
+
+Do:
+
+In Email type: admin@tma.local
+In Password type: admin123
+Click Login
+Speak:
+
+“I am logging in as Admin.
+Important point: Admin is not registered from the UI.
+Admin is created programmatically when the database is created, using a seed script.
+So only one Admin exists, and only Admin login is allowed for this role.”
+
+STEP 4 — Admin dashboard stats
+Do: Point mouse at the numbers: Treks / Users / Staff / Bookings
+
+Speak:
+
+“This is the Admin dashboard.
+It shows total number of treks, total users, total staff, and total bookings.
+These statistics update as we create data in the system.”
+
+STEP 5 — Add Trek Staff
+Do:
+
+Scroll to Add Staff
+Name: Ravi Staff
+Email: staff1@test.com
+Password: staff123
+Contact: 9876543210
+Click Add
+Speak:
+
+“Admin can add and manage trek staff.
+Trek Staff cannot register themselves.
+Admin creates the staff account, and later staff will only login.”
+
+STEP 6 — Create a trek and assign staff
+Do:
+
+Scroll to Create Trek
+Name: Triund Trek
+Location: McLeod Ganj
+Difficulty: Easy
+Days: 2
+Slots: 10
+Staff dropdown: select Ravi Staff
+Start date: pick a date within next few days (for reminder demo)
+End date: 2 days later
+Status: Open
+Click Create
+Speak:
+
+“Admin can create trekking routes.
+Here I enter trek name, location, difficulty, duration, available slots, start and end dates.
+I assign the trek staff from the dropdown.
+I set status to Open, because only Open treks can be booked by users.
+Other statuses supported in the system are Pending, Approved, Closed, and Completed.”
+
+STEP 7 — Update / manage trek (optional but good)
+Do:
+
+In All Treks table, change slots or status
+Click Save
+(Don’t Delete unless you create another trek)
+Speak:
+
+“Admin can also update trek details and remove treks if needed.
+Assigning staff can also be changed from this table.”
+
+STEP 8 — Search
+Do:
+
+Search box: type Triund or Ravi or an id
+Click Search
+Point at the JSON/text result
+Speak:
+
+“Admin can search users, staff, or treks by name or ID.
+This helps manage the system when there is more data.”
+
+STEP 9 — Users list + blacklist/deactivate (demo carefully)
+Do:
+
+Scroll to Users (may be empty until you register a user — you can skip click now, or come back after user register)
+For Staff List, point at Deactivate / Blacklist / Activate
+Speak:
+
+“Admin can view all users and staff.
+Admin can deactivate or blacklist accounts if required.
+Blacklisted or inactive users cannot login.”
+
+(If you want a live click: after you register a user later, come back as Admin and show Activate/Deactivate once.)
+
+STEP 10 — All bookings section
+Do: Scroll to All Bookings / History (may be empty now)
+
+Speak:
+
+“Admin can also view all booking records and complete trekking history of the platform.
+After a user books a trek, the record will appear here.”
+
+STEP 11 — Logout Admin
+Do: Click Logout
+
+Speak:
+
+“Now I will logout from Admin and login as Trek Staff.”
+
+STEP 12 — Staff login
+Do:
+
+Email: staff1@test.com
+Password: staff123
+Click Login
+Speak:
+
+“This is Trek Staff login.
+There is no staff registration form.
+Staff can login only after Admin creates the account.”
+
+STEP 13 — Staff dashboard
+Do: Point at assigned trek card: name, slots, registered count
+
+Speak:
+
+“On the staff dashboard, staff can see only treks assigned by Admin.
+Here we also see available slots and number of registered trekkers for that trek.”
+
+STEP 14 — Staff update slots and status
+Do:
+
+Change slots to 8
+Keep or set status Open
+Click Update
+Speak:
+
+“Staff can manage trek details such as available slots.
+Staff can also update trek status, for example Open or Closed.
+Only the assigned staff is allowed to manage this trek. If another staff tries, the API will reject it.”
+
+STEP 15 — Participants
+Do: Click Participants
+
+Speak:
+
+“Staff can view the list of registered users for their trek.
+Right now it may be empty. After a user books, the participant will appear here.”
+
+STEP 16 — Logout Staff
+Do: Click Logout
+
+Speak:
+
+“Next I will show the User or Trekker flow — registration, booking, and history.”
+
+STEP 17 — User registration
+Do:
+
+In Register form:
+Name: Asha Trekker
+Email: asha@test.com
+Phone: 9999999999
+Password: pass123
+Click Register
+Speak:
+
+“Users or Trekkers can self-register and then use the application.
+After registration, the user is logged in automatically and taken to the user dashboard.”
+
+STEP 18 — Update profile
+Do:
+
+Change phone slightly if you want
+Click Save
+Speak:
+
+“User can update their profile details from the dashboard.”
+
+STEP 19 — Search / filter treks
+Do:
+
+Difficulty: Easy
+Location: McLeod or Ganj
+Duration: 2 (optional)
+Click Filter
+Speak:
+
+“User can view available open treks.
+User can search and filter treks based on difficulty, location, and duration.”
+
+STEP 20 — Book trek
+Do: Click Book on Triund Trek
+
+Speak:
+
+“Now I am booking the trek.
+Booking is allowed only when trek status is Open.
+The system also checks available slots so overbooking is prevented.
+One user cannot book the same trek twice.”
+
+STEP 21 — Show booking history
+Do: Scroll to My Bookings / History — point at status Booked, trek status, dates
+
+Speak:
+
+“Here the user can see booked treks, booking status, and trek status.
+This is the user’s trekking history.”
+
+STEP 22 — Duplicate booking (to prove the rule)
+Do: Click Book again on the same trek
+
+Speak:
+
+“If I try to book the same trek again, the system shows an error and blocks duplicate booking.
+This is one of the core business rules.”
+
+STEP 23 — Cancel booking (optional)
+Do: Click Cancel on the booking (only if you want; then book again for export)
+
+If you cancel, Speak:
+
+“User can also cancel a booking. Slot is released back to the trek.”
+
+Then Book again so you still have history for CSV.
+
+STEP 24 — CSV export (Celery job)
+Do:
+
+Click Export CSV (async)
+Quickly switch to Terminal 2 (Celery worker) — show task log
+Switch back to browser — wait for message like export complete / file path
+Speak:
+
+“Now I am triggering the user CSV export from the dashboard.
+This is not instant file download only — it starts a Celery batch job through Redis.
+When the job finishes, the application shows an alert that export is complete.
+The CSV includes User ID, Trek Name, Location, Booking Status, and dates.”
+
+STEP 25 — Daily reminder job
+Show: Terminal 3
+
+Do:
+
+source venv/bin/activate
+celery -A celery_worker.celery call tasks.send_daily_reminders
+Then in Codespaces: open exports/daily_reminders.txt
+
+Speak:
+
+“This is the scheduled-style Celery job for daily reminders.
+It finds users with upcoming treks and creates reminder messages with trek name, start date, and location.
+For local demo, reminders are saved to a file, and can also be sent using webhook or email if configured.
+In production schedule, Celery Beat can run this daily.”
+
+STEP 26 — Monthly report job
+Do (Terminal 3):
+
+celery -A celery_worker.celery call tasks.send_monthly_report
+Open exports/monthly_report.html
+
+Speak:
+
+“This is the monthly activity report for Admin.
+It includes number of treks conducted, number of participants, and popular treks.
+The report is generated as HTML. It is saved locally for demo, and can be emailed to Admin using SMTP settings.
+Celery Beat can run this on a monthly schedule.”
+
+STEP 27 — Redis caching (one sentence + optional)
+Do: Stay on browser user open-treks list, or mention quickly
+
+Speak:
+
+“For performance, frequently accessed trek listings are cached in Redis with an expiry time.
+When treks or bookings change, the cache is cleared so data stays fresh.”
+
+STEP 28 — Optional return to Admin bookings
+Do: Logout → Admin login → scroll All Bookings
+
+Speak:
+
+“Back in Admin, we can now see the booking in full historical records.
+This confirms Admin can view all trekking history across users.”
+
+STEP 29 — Closing
+Show: Face / app
+
+Speak:
+
+“That completes the core demo of my Trekking Management Application.
+To summarize: Flask APIs, Vue and Bootstrap UI, SQLite database created in code, JWT role-based login, Redis caching, and Celery jobs for reminders, monthly report, and CSV export.
+I kept the UI simple and focused on required milestones.
+The code is on my private GitHub repository with milestone commits.
+Thank you for watching.”
+
+Stop recording.
+
+Timing cheat sheet
+Part	Time
+Intro
+0:00–0:30
+Approach + files
+0:30–1:05
+Admin
+1:05–2:30
+Staff
+2:30–3:20
+User + book + rules
+3:20–4:40
+CSV + Celery jobs
+4:40–5:40
+Cache + close
+5:40–6:10
+Fill these before you speak
+[FULL NAME]
+[ROLL NUMBER]
+If you freeze on camera — use this 10-second recovery line
+“Let me just restart this step… Redis and Celery are running in the Codespace terminals behind the browser.”
+
+Then continue from the failed click.
+
+That’s the full speak-and-show script end to end.
